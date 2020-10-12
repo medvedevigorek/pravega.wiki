@@ -23,30 +23,15 @@ Preparing the branch consists of making any necessary changes to the branch you 
 * Bug-fix release: This is a minor release version over an existing release branch
 * Feature release or non-backward-compatible release: This is a change to either the first or the middle digit, and it requires a new release branch.
 
-## Bug-fix release
+In both cases the final deliverables must be produced from a release branch which must be prepared accordingly.
 
-If this is a bug-fix release, then there is no need to create a new branch. First identify the branch you'll be working on. It will be named `rX.Y`, e.g., `r0.2`. The preparation consists of:
-1. Changing `pravegaVersion` in `gradle.properties` from `X.Y.Z-SNAPSHOT` to `X.Y.Z`. For example, if the current value is `pravegaVersion=0.2.1-SNAPSHOT`, then change it to `pravegaVersion=0.2.1`.
-2. Merge this change
-3. Tag the commit with `vX.Y.Z-rc0`. For example, `v0.2.1-rc0`.
-
-A couple of observations about step 3:
-1. There are two ways to tag:
-    *  *Via the command line*:
-    ```
-       > git checkout rX.Y
-       > git tag vX.Y.Z-rc0
-       > git push upstream vX.Y.Z-rc0
-    ```
-    Make sure you have your `upstream` set up correctly
-    
-    *  *Via GitHub releases*: when creating a release candidate, GitHub automatically creates the tag for you in the case one does not exist yet. We will take more about release candidates in a minute.
-
-2. It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat this tagging step as many times as needed. Note that when creating a new release candidate tag, we do not need to update the Pravega version.
+It's quite common to have release branch cut a bit in advance so `master` branch is open for further development while the current release is getting stabilized/tested before it enters RC phase. 
 
 ## Major release
 
-A major release changes either the middle or the most significant digit. In this case, you do need to create a new branch. The process is the following, assuming for the sake of example that the new release is `0.3.0`:
+A major release changes either the middle or the most significant digit. In this case, you do need to create a new branch. Release branches follow `rX.Y` shema, e.g. `r0.3`  
+
+The process is the following, assuming for the sake of example that the new release is `0.3.0`:
 
 ```
   > git checkout master
@@ -56,11 +41,42 @@ A major release changes either the middle or the most significant digit. In this
   > git push upstream r0.3
 ```
 
-Once the steps above are done, we need to make version changes to both `master` and `r0.3`:
-*  In `master`, create an issue and corresponding pull request to change the `pravegaVersion` in `gradle.properties` to `0.4.0-SNAPSHOT`. Note that we are bumping up the middle digit because, in our example, we are releasing `0.3.0`. If we were releasing say `1.0.0`, then we would change `pravegaVersion` to `1.1.0-SNAPSHOT`.
-* In `r0.3`, create an issue and corresponding pull request to change the `pravegaVersion` in `gradle.properties` to `0.3.0`. Once that change is merged, we need to tag the commit point in the same way we described for a bug-fix release. See instructions in the previous section.
+Once the steps above are done, we need to make version changes to `master`:
+* In `master`, create an issue and corresponding pull request to change the `pravegaVersion` in `gradle.properties` to `0.4.0-SNAPSHOT`. Note that we are bumping up the middle digit because, in our example, we are releasing `0.3.0`. If we were releasing say `1.0.0`, then we would change `pravegaVersion` to `1.1.0-SNAPSHOT`.
+* Ensure that an automated build of `master` works fine and the artifacts of the new version are published in the snapshot repository  
 
-**Note:** Ask the admin to prevent direct pushes of commits to the new branch except by the member performing the release and one or two other committers. Changes to the branch will then require an approved pull request. 
+No version changes in the release branch needed as it carried out the version from `master`
+ 
+**Important:** Ask the admin to prevent direct pushes of commits to the new branch except by the member performing the release and one or two other committers. Changes to the branch will then require an approved pull request.
+
+## Bug-fix release
+
+If this is a bug-fix release, then there is no need to create a new branch. First identify a release branch you'll be working on. It will be named `rX.Y`, e.g., `r0.2`. 
+
+No additional preparation is needed in this case as the release branch should have the correction version set already. Just proceed with the first RC build. 
+
+# Enter RC phase 
+
+Entering RC phase actually means that the code reaches desired state and ready to be published. 
+
+To enter RC phase we now need to adjust version in a release branch:
+1. In `r0.3`, create an issue and corresponding pull request to change the `pravegaVersion` in `gradle.properties` from `X.Y.Z-SNAPSHOT` to `X.Y.Z`. Note this removes `-SNAPSHOT` suffix from version which means no more snapshot builds possible 
+2. Merge this change
+3. Tag the commit with `vX.Y.Z-rc0`. For example, `v0.3.0-rc0`. See details below on how to tag a RC 
+
+At this stage all builds are published manually and if a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat this tagging step as many times as needed. Note that when creating a new release candidate tag, we do not need to update the Pravega version.
+
+## Tagging a Release Candidate 
+There are two ways to tag:
+1. *Via the command line*:
+     ```
+        > git checkout rX.Y
+        > git tag vX.Y.Z-rc0
+        > git push upstream vX.Y.Z-rc0
+     ```
+     Make sure you have your `upstream` set up correctly
+     
+2. *Via GitHub releases*: when creating a release candidate, GitHub automatically creates the tag for you in the case one does not exist yet. We will take more about release candidates in a minute. 
 
 # Pushing a release candidate out
 
