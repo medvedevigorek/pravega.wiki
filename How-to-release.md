@@ -55,16 +55,15 @@ If this is a bug-fix release, then there is no need to create a new branch. Firs
 
 No additional preparation is needed in this case as the release branch should have the correction version set already. Just proceed with the first RC build. 
 
-# Enter RC phase 
+# Enter the release candidate phase
 
-Entering RC phase actually means that the code reaches desired state and ready to be published. 
+Entering the release candidate (RC) phase actually means that we have addressed all issues we wanted to address for this release and it is ready to be voted. To enter RC phase we now need to adjust version in a release branch:
 
-To enter RC phase we now need to adjust version in a release branch:
-1. In `r0.3`, create an issue and corresponding pull request to change the `pravegaVersion` in `gradle.properties` from `X.Y.Z-SNAPSHOT` to `X.Y.Z`. Note this removes `-SNAPSHOT` suffix from version which means no more snapshot builds possible 
+1. In the release branch, create an issue and corresponding pull request to change the pravegaVersion in gradle.properties from X.Y.Z-SNAPSHOT to X.Y.Z. Note this removes -SNAPSHOT suffix from version which means no more snapshot builds possible
 2. Merge this change
-3. Tag the commit with `vX.Y.Z-rc0`. For example, `v0.3.0-rc0`. See details below on how to tag a RC 
+3. Tag the commit with vX.Y.Z-rcN. For example, v0.3.0-rc0. See details below on how to tag a RC
 
-At this stage all builds are published manually and if a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat this tagging step as many times as needed. Note that when creating a new release candidate tag, we do not need to update the Pravega version.
+It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat this tagging step as many times as needed. Note that when creating a new release candidate tag, we do not need to update the Pravega version.
 
 ## Tagging a Release Candidate 
 There are two ways to tag:
