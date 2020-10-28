@@ -18,7 +18,7 @@ Also, note the following:
 
 # Preparing the branch
 
-Preparing the branch consists of making any necessary changes to the branch you will be working on as part of releasing. There are two possible situations:
+Preparing the branch consists of making necessary changes to the branch you will be working on as part of releasing. There are two possible situations:
 
 * Bug-fix release: This is a minor release version over an existing release branch
 * Feature release or non-backward-compatible release: This is a change to either the first or the middle digit, and it requires a new release branch.
@@ -29,7 +29,7 @@ It's quite common to have release branch cut a bit in advance so `master` branch
 
 ## Major release
 
-A major release changes either the middle or the most significant digit. In this case, you do need to create a new branch. Release branches follow `rX.Y` shema, e.g. `r0.3`  
+A major release changes either the middle or the most significant digit. In this case, you do need to create a new branch. Release branches follow `rX.Y` schema, e.g. `r0.3`  
 
 The process is the following, assuming for the sake of example that the new release is `0.3.0`:
 
@@ -53,25 +53,31 @@ No version changes in the release branch needed as it carried out the version fr
 
 If this is a bug-fix release, then there is no need to create a new branch. First identify a release branch you'll be working on. It will be named `rX.Y`, e.g., `r0.2`. 
 
-No additional preparation is needed in this case as the release branch should have the correction version set already. Just proceed with the first RC build. 
+No additional preparation is needed in this case as the release branch should have the correction version set already. Just proceed with the first RC builds whenever ready  
 
 # Enter the release candidate phase
 
-Entering the release candidate (RC) phase actually means that we have addressed all issues we wanted to address for this release and it is ready to be voted. To enter RC phase we now need to adjust version in a release branch:
+Entering the release candidate (RC) phase actually means that we have addressed all issues in the release branch for a given release and it is ready to be voted. To produce RC build from the release branch follow these steps: 
 
-1. In the release branch, create an issue and corresponding pull request to change the pravegaVersion in gradle.properties from X.Y.Z-SNAPSHOT to X.Y.Z. Note this removes -SNAPSHOT suffix from version which means no more snapshot builds possible
-2. Merge this change
-3. Tag the commit with vX.Y.Z-rcN. For example, v0.3.0-rc0. See details below on how to tag a RC
+1. Create a temp branch of current release branch for RC tagging. Branch name should follow the following schema: `rX.Y.Z-rcN` where X.Y.Z is Pravega version and N is a release candidate number. For example, `r0.3.1-rc0` is for the first RC of `0.3.1` release. 
+     ```
+        > git checkout r0.3
+        > git checkout -b r0.3.1-rc1
+     ```
+2. Remove `-SNAPSHOT` suffix from `pravegaVersion` field in `gradle.properties` file and commit the change locally 
+3. Tag the latest commit as `vX.Y.Z-rcN` and push it to upstream repository. See details below on how to tag a RC.  
+4. Delete the branch created at step 1. 
 
-It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat this tagging step as many times as needed. Note that when creating a new release candidate tag, we do not need to update the Pravega version.
+It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat the above steps as many times as needed, incrementing N every time. 
 
 ## Tagging a Release Candidate 
-There are two ways to tag:
-1. *Via the command line*:
+One of the ways to produce a tag for a release candidate is to follow steps below. The example below assumes the second release candidate of `0.3.1` is to be created: 
      ```
-        > git checkout rX.Y
-        > git tag vX.Y.Z-rc0
-        > git push upstream vX.Y.Z-rc0
+        > git checkout r0.3
+        > git checkout -b r0.3.1-rc1
+        > git tag v0.3.1-rc1
+        > git push upstream v0.3.1-rc1
+        > git push upstream v0.3.1-rc1
      ```
      Make sure you have your `upstream` set up correctly
      
