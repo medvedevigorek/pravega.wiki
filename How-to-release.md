@@ -16,12 +16,22 @@ Also, note the following:
 * Some of the preparatory work for the release begins days in advance. For example, you will likely need to prepare the release notes in advance.
 * The entire process from beginning to end may span more than a day. For example, you might cut a release a branch (say, `r0.8`) on one day and release from that branch another day. Similarly, before you publish a release in Maven Central it is staged there and manually verified for the release, which can take more than a day. 
 
+# Release process overview
+The release process requires a release to be done from a corresponding release branch and could be outlined in the following steps: 
+1. Prepare release branch 
+2. Keep cherry-picking fixes to the release branch until satisfied with its quality
+3. Make a Release Candidate tag
+4. Publish the Release Candidate out 
+5. If the Release Candidate is voted for then proceed with releasing it 
+
+Note that the above steps assume that a release branch could be open for quite some time and steps 2-4 could be taken multiple times as required. 
+
 # Preparing the branch
 
 Preparing the branch consists of making necessary changes to the branch you will be working on as part of releasing. There are two possible situations:
 
-* Bug-fix release: This is a minor release version over an existing release branch
 * Feature release or non-backward-compatible release: This is a change to either the first or the middle digit, and it requires a new release branch.
+* Bug-fix release: This is a minor release version over an existing release branch
 
 In both cases the final deliverables must be produced from a release branch which must be prepared accordingly.
 
@@ -55,33 +65,28 @@ If this is a bug-fix release, then there is no need to create a new branch. Firs
 
 No additional preparation is needed in this case as the release branch should have the correction version set already. Just proceed with the first RC builds whenever ready  
 
-# Enter the release candidate phase
+# Tagging a release candidate 
 
-Entering the release candidate (RC) phase actually means that we have addressed all issues in the release branch for a given release and it is ready to be voted. To produce RC build from the release branch follow these steps: 
+To produce a Release Candidate build from the release branch a corresponding git tag must be created:
 
-1. Create a temp branch of current release branch for RC tagging. Branch name should follow the following schema: `rX.Y.Z-rcN` where X.Y.Z is Pravega version and N is a release candidate number. For example, `r0.3.1-rc0` is for the first RC of `0.3.1` release. 
+1. Create a temp branch of current release branch for RC tagging. Branch name should follow the following schema: `rX.Y.Z-rcN` where X.Y.Z is Pravega version and N is a release candidate number. For example, `r0.3.1-rc0` is for the first RC of `0.3.1` release.
      ```
         > git checkout r0.3
         > git checkout -b r0.3.1-rc1
      ```
 2. Remove `-SNAPSHOT` suffix from `pravegaVersion` field in `gradle.properties` file and commit the change locally 
-3. Tag the latest commit as `vX.Y.Z-rcN` and push it to upstream repository. See details below on how to tag a RC.  
-4. Delete the branch created at step 1. 
-
-It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat the above steps as many times as needed, incrementing N every time. 
-
-## Tagging a Release Candidate 
-One of the ways to produce a tag for a release candidate is to follow steps below. The example below assumes the second release candidate of `0.3.1` is to be created: 
+3. Tag the latest commit as `vX.Y.Z-rcN` and push it to upstream repository. 
      ```
-        > git checkout r0.3
-        > git checkout -b r0.3.1-rc1
         > git tag v0.3.1-rc1
         > git push upstream v0.3.1-rc1
-        > git push upstream v0.3.1-rc1
+     ```  
+4. Delete the branch created at step 1. 
      ```
-     Make sure you have your `upstream` set up correctly
-     
-2. *Via GitHub releases*: when creating a release candidate, GitHub automatically creates the tag for you in the case one does not exist yet. We will take more about release candidates in a minute. 
+        > git checkout r0.3
+        > git branch -d r0.3.1-rc1
+     ```  
+
+Note that release candidate number (N) must be incremented for every new RC build. 
 
 # Pushing a release candidate out
 
