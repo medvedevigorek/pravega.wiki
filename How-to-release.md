@@ -101,10 +101,10 @@ Save it as a draft. You will make it visible once you get all the release notes 
 
 ## Step 2: Build the distribution
 
-Run the following commands, assuming for the sake of example that the branch we are working on is `r0.3`:
+Run the following commands, assuming for the sake of example that the branch we are working on is `r0.3` and it was tagged with RC tag already:
 
 ```
-   > git checkout r0.3
+   > git checkout v0.3.1-rc1
    > ./gradlew clean distribution
 ```
 
